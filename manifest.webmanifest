@@ -1,0 +1,10 @@
+{
+  "name": "My Customer CRM",
+  "short_name": "My CRM",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#1769aa",
+  "description": "Personal Health Insurance Customer CRM",
+  "icons": []
+}

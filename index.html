@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1769aa"><meta name="description" content="Personal Health Insurance Customer CRM">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Customer CRM</title>
+<style>
+:root{--blue:#1769aa;--navy:#123b60;--bg:#f3f6fa;--card:#fff;--text:#172b3a;--muted:#637587;--line:#e2e9ef;--green:#16865b;--red:#c34444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#12548d,#2185c5);color:white;padding:20px 16px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:23px}header p{margin:5px 0 0;opacity:.88;font-size:12px;letter-spacing:.5px}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:-2px}
+.stat,.panel,.customer{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #173c5b0a}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:4px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0 12px}.tab{border:1px solid var(--line);background:white;color:var(--navy);padding:10px 13px;border-radius:20px;white-space:nowrap;font-weight:600}.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+h2{font-size:18px;margin:8px 0 12px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin:11px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5e0e9;border-radius:10px;background:white;font:inherit;color:var(--text);min-width:0}
+textarea{min-height:72px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#eaf2f8;color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}.smallbtn{padding:8px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.customer{margin:9px 0}.customer h3{margin:0 0 3px;font-size:16px}.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#eaf2f8;color:#24577d;font-size:11px;font-weight:700;margin:5px 4px 0 0}
+.customer .top{display:flex;justify-content:space-between;gap:10px}.customer .meta{margin-top:7px;line-height:1.6}.empty{text-align:center;padding:28px 10px;color:var(--muted)}
+.hidden{display:none!important}.notice{padding:10px 12px;background:#fff8e7;border:1px solid #f1dfae;border-radius:10px;color:#735b20;font-size:12px;margin:12px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;backdrop-filter:blur(10px)}
+footer button{width:min(730px,100%);font-size:15px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>My Customer CRM</h1><p>PERSONAL HEALTH INSURANCE SALES MANAGER</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>Total Customers</small><strong id="total">0</strong></div>
+ <div class="stat"><small>Follow-ups Due</small><strong id="due">0</strong></div>
+ <div class="stat"><small>Bookings</small><strong id="booked">0</strong></div>
+ <div class="stat"><small>Policies Issued</small><strong id="issued">0</strong></div>
+</section>
+<div class="tabs">
+ <button class="tab active" data-view="list">Customers</button><button class="tab" data-view="add">Add Customer</button><button class="tab" data-view="follow">Follow-ups</button><button class="tab" data-view="backup">Backup</button>
+</div>
+<section id="listView">
+ <div class="row"><input id="search" placeholder="Search name, number, city, PV..."><select id="filter"><option value="">All Status</option><option>New Lead</option><option>Plan Explained</option><option>Interested</option><option>Negotiation</option><option>Follow-up Required</option><option>Booking Done</option><option>Policy Issued</option><option>Not Interested</option></select></div>
+ <div id="customers"></div>
+</section>
+<section id="addView" class="hidden">
+ <div class="panel"><h2 id="formTitle">Add New Customer</h2>
+ <form id="customerForm">
+ <input type="hidden" id="editId">
+ <label>Customer Name *</label><input id="name" required placeholder="Enter customer name">
+ <div class="row"><div><label>Mobile Number *</label><input id="phone" required inputmode="tel" placeholder="10-digit number"></div><div><label>City / Location</label><input id="city" placeholder="e.g. Gurgaon"></div></div>
+ <div class="row"><div><label>Interested Date</label><input id="interestDate" type="date"></div><div><label>Next Follow-up Date</label><input id="followDate" type="date"></div></div>
+ <div class="row"><div><label>Insurance Company</label><input id="company" placeholder="e.g. HDFC ERGO"></div><div><label>Plan Name</label><input id="plan" placeholder="Plan name"></div></div>
+ <div class="row"><div><label>Sum Insured</label><input id="sum" placeholder="e.g. 10 Lakh"></div><div><label>Quoted Premium (₹)</label><input id="premium" type="number" min="0" placeholder="Premium"></div></div>
+ <label>Current Status</label><select id="status"><option>New Lead</option><option>Plan Explained</option><option>Interested</option><option>Negotiation</option><option>Follow-up Required</option><option>Booking Done</option><option>Policy Issued</option><option>Not Interested</option></select>
+ <label>Last Conversation / Notes</label><textarea id="notes" placeholder="What did the customer say? What is the next step?"></textarea>
+ <div class="actions"><button class="primary" type="submit">Save Customer</button><button class="secondary" type="button" id="cancelEdit">Clear</button></div>
+ </form></div>
+</section>
+<section id="followView" class="hidden"><h2>Follow-ups</h2><p class="muted">Customers with a follow-up date today or earlier.</p><div id="followList"></div></section>
+<section id="backupView" class="hidden">
+ <div class="panel"><h2>Backup & Data</h2><p class="muted">Your records are saved on this device. Export a backup regularly so you can restore them if you change or reset your phone.</p>
+ <div class="actions"><button class="primary" id="exportJson">Export Full Backup</button><button class="secondary" id="exportCsv">Export CSV</button></div>
+ <label>Restore from JSON backup</label><input type="file" id="importFile" accept=".json,application/json">
+ <div class="notice">Online sync is not connected in this starter version. Your data stays on this device until you export or connect a cloud service. Do not store medical reports or highly sensitive documents here.</div>
+ <p class="muted" id="storageInfo"></p></div>
+</section>
+</main>
+<footer><button class="primary" id="quickAdd">＋ Add New Customer</button></footer>
+<script>
+const KEY='myCustomerCRM_v1';
+let records=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function view(v){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));['list','add','follow','backup'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));$('quickAdd').classList.toggle('hidden',v==='add');}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.view));
+$('quickAdd').onclick=()=>{clearForm();view('add')};
+function due(r){return r.followDate && r.followDate<=today() && !['Booking Done','Policy Issued','Not Interested'].includes(r.status)}
+function render(){
+ $('total').textContent=records.length;$('due').textContent=records.filter(due).length;
+ $('booked').textContent=records.filter(r=>r.status==='Booking Done').length;
+ $('issued').textContent=records.filter(r=>r.status==='Policy Issued').length;
+ const q=$('search').value.toLowerCase(),f=$('filter').value;
+ const matches=records.filter(r=>(!f||r.status===f)&&[r.name,r.phone,r.city,r.company,r.plan,r.status,r.notes].join(' ').toLowerCase().includes(q));
+ $('customers').innerHTML=matches.length?matches.sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).map(card).join(''):'<div class="empty">No customers found. Add your first customer.</div>';
+ const follow=records.filter(due).sort((a,b)=>a.followDate.localeCompare(b.followDate));
+ $('followList').innerHTML=follow.length?follow.map(card).join(''):'<div class="empty">No follow-ups due right now.</div>';
+ $('storageInfo').textContent=`Saved on this device • ${records.length} customer record(s)`;
+}
+function card(r){return `<article class="customer"><div class="top"><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.phone)} ${r.city?'• '+esc(r.city):''}</div></div><span class="pill">${esc(r.status)}</span></div><div class="meta">${r.followDate?'📅 Follow-up: '+esc(r.followDate):'No follow-up date'}${r.company?' • '+esc(r.company):''}${r.plan?' • '+esc(r.plan):''}${r.sum?' • '+esc(r.sum):''}</div>${r.notes?`<p class="muted">${esc(r.notes)}</p>`:''}<div class="actions"><button class="secondary smallbtn" onclick="callCustomer('${r.id}')">Call</button><button class="secondary smallbtn" onclick="editCustomer('${r.id}')">Edit</button><button class="danger smallbtn" onclick="deleteCustomer('${r.id}')">Delete</button></div></article>`}
+window.callCustomer=id=>{const r=records.find(x=>x.id===id);if(r)location.href='tel:'+r.phone};
+window.editCustomer=id=>{const r=records.find(x=>x.id===id);if(!r)return;Object.keys({name:1,phone:1,city:1,interestDate:1,followDate:1,company:1,plan:1,sum:1,premium:1,status:1,notes:1}).forEach(k=>$(k).value=r[k]||'');$('editId').value=id;$('formTitle').textContent='Edit Customer';view('add')};
+window.deleteCustomer=id=>{if(confirm('Delete this customer record?')){records=records.filter(x=>x.id!==id);save()}};
+function clearForm(){$('customerForm').reset();$('editId').value='';$('formTitle').textContent='Add New Customer'}
+$('cancelEdit').onclick=clearForm;
+$('customerForm').onsubmit=e=>{e.preventDefault();const id=$('editId').value;const r={id:id||String(Date.now()),name:$('name').value.trim(),phone:$('phone').value.trim(),city:$('city').value.trim(),interestDate:$('interestDate').value,followDate:$('followDate').value,company:$('company').value.trim(),plan:$('plan').value.trim(),sum:$('sum').value.trim(),premium:$('premium').value,status:$('status').value,notes:$('notes').value.trim(),updated:new Date().toISOString()};if(!r.name||!r.phone){alert('Please enter customer name and mobile number.');return}if(id){records=records.map(x=>x.id===id?r:x)}else records.push(r);save();clearForm();view('list')};
+$('search').oninput=render;$('filter').onchange=render;
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('exportJson').onclick=()=>download('my-customer-crm-backup.json',JSON.stringify({app:'My Customer CRM',version:1,exportedAt:new Date().toISOString(),customers:records},null,2),'application/json');
+$('exportCsv').onclick=()=>{const cols=['name','phone','city','interestDate','followDate','company','plan','sum','premium','status','notes'];const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');download('my-customer-crm-customers.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.customers;if(!Array.isArray(incoming))throw Error('Invalid backup');if(confirm(`Restore ${incoming.length} customer(s)? This replaces the records currently on this device.`)){records=incoming;save();alert('Backup restored.')}}catch(err){alert('Could not read this backup file.')}e.target.value=''};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
